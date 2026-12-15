@@ -1,172 +1,235 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>Impacto económico en salarios 2026</title>
+<title>Tablero de Impacto — SSDPH 2024-2026</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:#f4f6fa;color:#1c2733;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
-.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 44px}
-header h1{font-size:23px;margin:0 0 4px;font-weight:700;color:#0f2e52}
-header p{margin:0;color:#5b6b7b;font-size:14px}
-.tag{display:inline-block;margin-top:10px;background:#e3edfb;color:#1458a8;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600}
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:22px 0 10px}
-.kpi{background:#fff;border:1px solid #e4e9f0;border-radius:14px;padding:15px 14px 13px;box-shadow:0 1px 2px rgba(16,42,80,.04)}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 20px 46px}
+h1{font-size:23px;margin:0 0 4px;font-weight:700;color:#0f2e52}
+.sub{margin:0;color:#5b6b7b;font-size:14px}
+.years{display:flex;gap:8px;margin:16px 0 6px;flex-wrap:wrap}
+.yb{border:1px solid #cdd8e6;background:#fff;color:#1458a8;border-radius:999px;padding:7px 18px;font-size:13.5px;font-weight:650;cursor:pointer}
+.yb.on{background:#0f3e7e;border-color:#0f3e7e;color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 6px}
+.kpi{background:#fff;border:1px solid #e4e9f0;border-radius:14px;padding:15px 15px 13px;box-shadow:0 1px 2px rgba(16,42,80,.04)}
 .kpi .lbl{font-size:11.5px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
-.kpi .val{font-size:23px;font-weight:750;margin-top:6px;color:#0f2e52}
-.kpi .sub{font-size:11.5px;color:#8190a0;margin-top:2px}
-.kpi.hl{background:linear-gradient(135deg,#0f3e7e,#1964b5);border-color:#0f3e7e}
-.kpi.hl .lbl{color:#bcd4f2}.kpi.hl .val{color:#fff}.kpi.hl .sub{color:#cfe0f5}
-.kpi.hl2{background:linear-gradient(135deg,#145e52,#1e8b78);border-color:#145e52}
-.kpi.hl2 .lbl{color:#bfe6dd}.kpi.hl2 .val{color:#fff}.kpi.hl2 .sub{color:#d3efe8}
-.sechead{margin:30px 0 2px;font-size:13px;font-weight:700;color:#1458a8;text-transform:uppercase;letter-spacing:.04em;border-top:2px solid #e4e9f0;padding-top:18px}
+.kpi .val{font-size:24px;font-weight:750;margin-top:6px;color:#0f2e52}
+.kpi .sub2{font-size:11.5px;color:#8190a0;margin-top:2px}
+.kpi.b{background:linear-gradient(135deg,#0f3e7e,#1964b5);border-color:#0f3e7e}
+.kpi.b .lbl{color:#bcd4f2}.kpi.b .val{color:#fff}.kpi.b .sub2{color:#cfe0f5}
+.kpi.g{background:linear-gradient(135deg,#145e52,#1e8b78);border-color:#145e52}
+.kpi.g .lbl{color:#bfe6dd}.kpi.g .val{color:#fff}.kpi.g .sub2{color:#d3efe8}
+.kpi.o{background:linear-gradient(135deg,#8a4b12,#d1821f);border-color:#8a4b12}
+.kpi.o .lbl{color:#f3dcbd}.kpi.o .val{color:#fff}.kpi.o .sub2{color:#f6e7d2}
+.sechead{margin:28px 0 2px;font-size:13px;font-weight:700;color:#1458a8;text-transform:uppercase;letter-spacing:.04em;border-top:2px solid #e4e9f0;padding-top:16px}
 .card{background:#fff;border:1px solid #e4e9f0;border-radius:14px;padding:18px 18px 10px;margin-top:14px;box-shadow:0 1px 2px rgba(16,42,80,.04)}
 .card h2{font-size:15px;margin:0 0 2px;color:#0f2e52}
 .card p.cap{margin:0 0 10px;font-size:12.5px;color:#7a8896}
 .chartbox{position:relative;height:320px}
 .chartbox.tall{height:380px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.note{background:#fff7ec;border:1px solid #f0dcc0;color:#8a5a1c;border-radius:12px;padding:14px 16px;margin-top:14px;font-size:13px}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #eef2f7}
 th{color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0;background:#fff}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-tbody tr:hover{background:#f7faff}
-.tablebox{max-height:420px;overflow:auto;border:1px solid #eef2f7;border-radius:10px}
+.tablebox{max-height:360px;overflow:auto;border:1px solid #eef2f7;border-radius:10px}
 .foot{margin-top:22px;font-size:12px;color:#6b7988}
 .foot b{color:#44525f}
-@media(max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+.hide{display:none!important}
+@media(max-width:880px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
 </style>
 <div class="wrap">
-<header>
-<h1>Impacto económico y contrataciones — Intermediación laboral 2026</h1>
-<p>Salarios generados y detalle de contrataciones por sector, empresa y área de gobierno. Ministerio de Desarrollo Humano y Hábitat — GCBA.</p>
-<span class="tag">Enero – Noviembre 2026 · actualizado 26/11/2026</span>
-</header>
+<h1>Tablero de Impacto — Subsecretaría de Desarrollo del Potencial Humano</h1>
+<p class="sub">Impacto en salarios (intermediación laboral) y compras con impacto (Ferias Valor BA). GCBA · actualizado 15/12/2026</p>
+<div class="years" id="years"></div>
 
-<div class="kpis">
-  <div class="kpi"><div class="lbl">Contratados</div><div class="val" id="k_contr"></div><div class="sub">en 126 búsquedas · 52 empresas</div></div>
-  <div class="kpi"><div class="lbl">Intermediaciones</div><div class="val" id="k_int"></div><div class="sub">personas intermediadas</div></div>
-  <div class="kpi hl"><div class="lbl">Impacto nominal</div><div class="val" id="k_nom"></div><div class="sub">pesos corrientes (ene–nov)</div></div>
-  <div class="kpi hl2"><div class="lbl">Impacto constante</div><div class="val" id="k_real"></div><div class="sub">pesos de nov-2026</div></div>
-  <div class="kpi"><div class="lbl">Salario mensual prom.</div><div class="val" id="k_avg"></div><div class="sub">bruto por persona</div></div>
-</div>
+<div class="kpis" id="kpis"></div>
 
-<div class="sechead">Impacto económico en salarios</div>
+<div class="sechead">Impacto en salarios</div>
 <div class="card">
-  <h2>Impacto por mes de contratación</h2>
-  <p class="cap">Salario generado por quienes ingresaron en cada mes, acumulado hasta noviembre 2026. Nominal vs. constante (base nov-2026). En millones de pesos.</p>
-  <div class="chartbox"><canvas id="cMes"></canvas></div>
-</div>
-<div class="card">
-  <h2>Impacto por sector (CCT)</h2>
-  <p class="cap">Salario nominal devengado a noviembre, en millones de pesos.</p>
-  <div class="chartbox"><canvas id="cSecImp"></canvas></div>
+  <h2 id="salTitle"></h2>
+  <p class="cap" id="salCap"></p>
+  <div class="chartbox"><canvas id="cSal"></canvas></div>
 </div>
 
-<div class="sechead">Contrataciones e intermediaciones</div>
-<div class="grid2">
-  <div class="card">
-    <h2>Contrataciones por sector</h2>
-    <p class="cap">Personas contratadas en 2026 según el sector del puesto.</p>
-    <div class="chartbox"><canvas id="cSecC"></canvas></div>
+<div id="comprasWrap">
+<div class="sechead">Compras con impacto · Ferias Valor BA</div>
+<div id="comprasData">
+  <div class="grid2">
+    <div class="card">
+      <h2>Monto por canal</h2>
+      <p class="cap">Compra pública, privada y consumidor final (ferias). Nominal vs. real (pesos constantes). En M.M. de pesos.</p>
+      <div class="chartbox"><canvas id="cCanal"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Compras por mes (nominal)</h2>
+      <p class="cap">Evolución mensual por canal. En millones de pesos.</p>
+      <div class="chartbox"><canvas id="cComMes"></canvas></div>
+    </div>
   </div>
-  <div class="card">
-    <h2>Intermediaciones por sector</h2>
-    <p class="cap">Personas intermediadas en 2026 según el sector del puesto.</p>
-    <div class="chartbox"><canvas id="cSecI"></canvas></div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Rubros que más compran</h2>
+      <p class="cap">Monto adjudicado por rubro (detalle compras con impacto). En millones.</p>
+      <div class="chartbox"><canvas id="cRubro"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Empresas que más compran</h2>
+      <p class="cap">Top compradores por monto adjudicado. En millones.</p>
+      <div class="chartbox tall"><canvas id="cEmpCompra"></canvas></div>
+    </div>
   </div>
 </div>
-<div class="grid2">
-  <div class="card">
-    <h2>Top empresas por personas contratadas</h2>
-    <p class="cap">12 empresas con más contrataciones (de 52 totales).</p>
-    <div class="chartbox tall"><canvas id="cEmpC"></canvas></div>
-  </div>
-  <div class="card">
-    <h2>Top empresas por personas intermediadas</h2>
-    <p class="cap">12 empresas con más intermediaciones.</p>
-    <div class="chartbox tall"><canvas id="cEmpI"></canvas></div>
-  </div>
-</div>
-<div class="card">
-  <h2>Detalle por empresa (52 empresas)</h2>
-  <p class="cap">Ordenado por personas contratadas. Intermediaciones y contrataciones vía intermediación, ene–nov 2026.</p>
-  <div class="tablebox"><table id="tEmp"><thead><tr><th>#</th><th>Empresa</th><th class="n">Intermediaciones</th><th class="n">Contratados</th></tr></thead><tbody></tbody></table></div>
+<div id="comprasPend" class="note hide"></div>
 </div>
 
-<div class="sechead">Áreas de gobierno / programas</div>
-<div class="grid2">
-  <div class="card">
-    <h2>Intermediaciones por área</h2>
-    <p class="cap">Personas intermediadas según programa/área de origen (ATP, SC, CP, Género, Mugica, etc.).</p>
-    <div class="chartbox"><canvas id="cAreaI"></canvas></div>
+<div id="contratWrap">
+<div class="sechead">Contrataciones por intermediación</div>
+<div id="contratData">
+  <div class="grid2">
+    <div class="card">
+      <h2>Contrataciones por sector</h2>
+      <p class="cap">Personas contratadas según sector del puesto.</p>
+      <div class="chartbox"><canvas id="cSecC"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Top empresas por personas contratadas</h2>
+      <p class="cap">12 empresas con más contrataciones.</p>
+      <div class="chartbox tall"><canvas id="cEmpC"></canvas></div>
+    </div>
   </div>
-  <div class="card">
-    <h2>Contrataciones por área</h2>
-    <p class="cap">Personas contratadas según programa/área.</p>
-    <div class="chartbox"><canvas id="cAreaC"></canvas></div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Intermediaciones por área de gobierno</h2>
+      <p class="cap">Personas intermediadas por programa (ATP, SC, CP, Género, Mugica, etc.).</p>
+      <div class="chartbox"><canvas id="cAreaI"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Contrataciones por área de gobierno</h2>
+      <p class="cap">Personas contratadas por programa.</p>
+      <div class="chartbox"><canvas id="cAreaC"></canvas></div>
+    </div>
   </div>
+</div>
+<div id="contratPend" class="note hide"></div>
 </div>
 
 <div class="foot">
-  <p><b>Impacto.</b> = contratados × suma de salarios mensuales del sector desde el mes de contratación hasta noviembre 2026 (devengado). Sin aguinaldo. Nominal = pesos corrientes; Constante = deflactado a pesos de nov-2026 (IPC planilla SSDPH).</p>
-  <p><b>Áreas de gobierno:</b> subpoblaciones registradas en el tablero (ATP, BPS/Otros, CP, CP Laboral, SC/690, GEN/Género, Adicciones, Territorio, Mugica, Adolescencia, 2da oportunidad). La suma por área de intermediados (1.687) es menor al total (1.730) porque algunas búsquedas no tienen desglose cargado. Fuente: Tablero intermediación 2026 (pestaña Desgloce).</p>
+  <p><b>Impacto en salarios.</b> Contratados × suma de salarios mensuales del sector desde el mes de contratación. <b>Nominal</b>: pesos corrientes. <b>Constante</b>: deflactado a pesos de noviembre 2026 con IPC INDEC (2024 117,8% · 2025 31,5% · 2026 ~27%). 2026 calculado con detalle por sector (devengado a nov); <b>2024 y 2025 son estimaciones</b> a partir de contratados mensuales totales y un salario real promedio.</p>
+  <p><b>Compras con impacto.</b> Fuente: "Sistematización SSDPH Montos Compras" (3 canales) y "Sistematización compras con impacto / GOPA" (detalle empresa/rubro). Solo 2026 cargado; 2024/2025 pendientes. Datos de intermediación: Tablero intermediación (pestaña Desgloce) y comparativa 2024/2025.</p>
 </div>
 </div>
 
 <script>
-const D={contr:223,int:1730,nom:1403061401,real:1496649297,pm:1304,
-meses:["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov"],
-nom_mes:[277766356,71234330,245800632,92194681,246586092,170040918,106950430,40336757,19750113,115714094,16686998],
-real_mes:[307797087,77866527,266107291,98633391,261377976,178403899,111121056,41532631,20159807,116962635,16686998],
-cct:["Limpieza","Comercio","Logística","Gastronomía","Mantenim. y Constr.","Producción","Educ. y Seguridad","Hotelería","Tecnología"],
-cct_nom:[596247516,360611664,280523612,104430000,20806000,14548359,11704250,9350000,4840000],
-sectores:[["Limpieza",98,407],["Comercio",65,733],["Logística",32,95],["Gastronomía",12,182],["Mantenim. y Constr.",6,33],["Otros",3,114],["Producción",2,61],["Tecnología",2,26],["Hotelería",2,22],["Educ. y Seguridad",1,35],["Call Center",0,18],["Administrativo",0,3],["Cuidados",0,1]],
-areaL:["ATP","SC","CP Laboral","BPS/Otros","GEN (Género)","Adolescencia","CP","Mugica"],
-areaI:[1182,324,79,41,23,23,10,5],
-areaC:[153,50,5,2,8,3,0,2],
-emp:[["Supermercado DIA",180,39],["Higiaeventos",126,33],["Consultores de Empresas",429,22],["Limpiolux",34,16],["Mica Producciones",45,13],["LX",70,12],["Degasa",172,7],["Grupo Efia",29,7],["Zamma",7,7],["Farmacity",29,6],["Oh Limpia",46,5],["Distribuidora Carmona",20,5],["Randstad",39,4],["Grupo CETA",34,4],["DINA",26,4],["Grupo L",18,4],["Gabriel Gomez Producciones",18,4],["Uadel",9,4],["Andres Moretti",21,3],["Pullmen",13,3],["EP Limpieza",9,3],["Hilton",22,2],["NTT DATA",15,2],["Interlim",13,2],["LTT Traslados",10,2],["Gran brizo Hotel",4,2],["VANTIA RH",55,1],["GG Group",15,1],["Albocar",10,1],["Cooperativa Lince",10,1],["LimpTech",4,1],["GCBA",4,1],["Dismay",2,1],["Estancia San Miguel",0,1],["EFES GROUP",43,0],["Carrefour",40,0],["CTEL Seguridad",25,0],["SST GRUPO FINANCIERO",17,0],["Cysol",13,0],["ProlijoLimp",10,0],["Monti",9,0],["Brubank",8,0],["Esinel",4,0],["Farmaplus",4,0],["Somos Feed",4,0],["Lancefllet",3,0],["Linksolution",3,0],["ADD",3,0],["Grupo Mitre",2,0],["Centro Integral de Estética Débora Ibáñez",2,0],["En Casa",1,0],["Luciana Gauna",1,0]]};
+const DATA = {"sal": {"2024": {"contr": 387, "nom": 1052607748, "const": 1962630597, "meses": ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"], "nom_mes": [186921200, 94505881, 70505746, 81057377, 24453329, 21779770, 144272522, 83589072, 86092139, 120873157, 76224040, 62333516], "const_mes": [385639696, 189376637, 137728463, 154944521, 45909488, 40170802, 261684080, 149205835, 151501309, 210035906, 130842040, 105591822], "estim": true}, "2025": {"contr": 613, "nom": 3357836995, "const": 4685063213, "meses": ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"], "nom_mes": [284168561, 201936350, 338972701, 843580264, 546106316, 313867952, 357333714, 80532610, 133737074, 166576358, 52720448, 38304646], "const_mes": [413185389, 290377509, 482049620, 1187907993, 762097495, 433844658, 488936043, 109035033, 179047002, 220365541, 68864231, 49352699], "estim": true}, "2026": {"contr": 223, "nom": 1403061401, "const": 1496649297, "meses": ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov"], "nom_mes": [277766356, 71234330, 245800632, 92194681, 246586092, 170040918, 106950430, 40336757, 19750113, 115714094, 16686998], "const_mes": [307797087, 77866527, 266107291, 98633391, 261377976, 178403899, 111121056, 41532631, 20159807, 116962635, 16686998], "estim": false}}, "acc": {"contr": 1223, "nom": 5813506144, "const": 8144343107}, "compras2026": {"canales": [["Compra pública", 906921557, 1145589462], ["Compra privada", 363107376, 458663685], ["Consumidor final (ferias Valor BA)", 162535621, 205308930]], "nom": 1432564554, "real": 1809562077, "cmes": ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct"], "pub": [0, 734519296, 6562352, 41307443, 15954422, 19849258, 16954551, 18116350, 22929348, 30728537], "priv": [8832720, 28336300, 40704468, 34718979, 27986797, 23682357, 55729007, 52518415, 41970000, 48628333], "cf": [18401250, 15506811, 9321400, 13339300, 11712712, 14741840, 24452209, 24396000, 18643999, 12020100], "rubros": [["Gráfica", 143595920, 48], ["Gastronomía", 53591656, 29], ["Sustentable", 43700000, 2], ["Textil", 29091860, 17], ["Servicio", 20000000, 1], ["Maestranza", 6136000, 1], ["Merchandaising", 1375000, 3], ["Sin rubro", 643366, 1], ["Merchandising", 500000, 1]], "empresas": [["Cooperativa Lince", 48842528, 9], ["Limpiolux", 42000000, 1], ["Fundación Loma Negra", 28053357, 3], ["EDEA", 21912000, 2], ["Nestle", 20000000, 1], ["FerroSur", 19101897, 1], ["Banco galicia", 18862130, 4], ["Pampa energia", 14647770, 3], ["Ford", 8025686, 1], ["Tierra Marketing", 7656797, 4], ["Metrogas", 7615288, 3], ["Gire", 7050120, 5], ["Hospitality", 6136000, 1], ["Softek", 5603170, 15], ["Arcor", 5259000, 2], ["DESA", 5245000, 1], ["EDELAP", 5195419, 2], ["EFIA", 3523520, 1], ["Trasa", 3436000, 2], ["Vital Strategies", 2948486, 6], ["Grupo L", 2917616, 3], ["Mdh", 2538100, 7], ["HILTON", 2220000, 3], ["La Nación Más", 2006258, 6], ["Jaka", 1475400, 2], ["Lab. Bio", 1372000, 4], ["Coty", 1222760, 2], ["DG Salud", 1000000, 2], ["Coca Cola", 918000, 3], ["Holcim", 844000, 1], ["Allende & Brea", 448000, 1], ["GST", 400000, 1], ["Interlim", 157500, 1]]}, "contrat2026": {"sectores": [["Limpieza", 98, 407], ["Comercio", 65, 733], ["Logística", 32, 95], ["Gastronomía", 12, 182], ["Mantenimiento y Construcción", 6, 33], ["Otros", 3, 114], ["Produccion", 2, 61], ["Tecnología", 2, 26], ["Hoteleria", 2, 22], ["Educación y Seguridad", 1, 35], ["Call Center", 0, 18], ["Administativo", 0, 3], ["Cuidados", 0, 1]], "areaL": ["ATP", "SC", "CP Laboral", "BPS/Otros", "GEN (Género)", "Adolescencia", "CP", "Mugica"], "areaI": [1182, 324, 79, 41, 23, 23, 10, 5], "areaC": [153, 50, 5, 2, 8, 3, 0, 2], "emp_contrat": [["Supermercado DIA", 180, 39], ["Higiaeventos", 126, 33], ["Consultores de Empresas", 429, 22], ["Limpiolux", 34, 16], ["Mica Producciones", 45, 13], ["LX", 70, 12], ["Degasa", 172, 7], ["Grupo Efia", 29, 7], ["Zamma", 7, 7], ["Farmacity", 29, 6], ["Oh Limpia", 46, 5], ["Distribuidora Carmona", 20, 5]]}};
 const nf=new Intl.NumberFormat('es-AR');
 const mill=v=>v/1e6;
-const fmtMM=v=>'$'+(v/1e9).toLocaleString('es-AR',{minimumFractionDigits:3,maximumFractionDigits:3})+' M.M.';
-document.getElementById('k_contr').textContent=nf.format(D.contr);
-document.getElementById('k_int').textContent=nf.format(D.int);
-document.getElementById('k_nom').textContent=fmtMM(D.nom);
-document.getElementById('k_real').textContent=fmtMM(D.real);
-document.getElementById('k_avg').textContent='$'+nf.format(Math.round(D.nom/D.pm));
-const AZUL='#1964b5',VERDE='#1e8b78',NARA='#e4733b';
-const PAL=['#0f3e7e','#1964b5','#3f87d6','#6aa8e6','#f2a93b','#e4733b','#7b8ea3','#59c3b0','#9b72c7','#c56bb0','#8aa1b8'];
+const fmtMM=v=>'$'+(v/1e9).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})+' M.M.';
+const AZ='#1964b5',VE='#1e8b78',NA='#d1821f',CE='#3f87d6';
+const PAL=['#0f3e7e','#1964b5','#3f87d6','#6aa8e6','#f2a93b','#e4733b','#7b8ea3','#59c3b0','#9b72c7','#c56bb0','#8aa1b8','#d1821f'];
 Chart.defaults.font.family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif";
 Chart.defaults.font.size=12;Chart.defaults.color='#53616f';
 const moneyM={callback:v=>'$'+nf.format(v)+'M'};
-const H=(id,labels,data,color,unit)=>new Chart(document.getElementById(id),{type:'bar',
- data:{labels,datasets:[{data,backgroundColor:color,borderRadius:4}]},
- options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-  plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>unit=='$'?('$'+nf.format(Math.round(c.parsed.x))+' M'):(nf.format(c.parsed.x)+' '+unit)}}},
-  scales:{x:{ticks:unit=='$'?moneyM:{precision:0},grid:{color:'#eef2f7'}},y:{grid:{display:false}}}}});
-// impacto mensual
-new Chart(document.getElementById('cMes'),{type:'bar',
- data:{labels:D.meses,datasets:[
-  {label:'Nominal (corrientes)',data:D.nom_mes.map(mill),backgroundColor:AZUL,borderRadius:4},
-  {label:'Constante (base nov-26)',data:D.real_mes.map(mill),backgroundColor:VERDE,borderRadius:4}]},
- options:{responsive:true,maintainAspectRatio:false,
-  plugins:{legend:{position:'top',labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>c.dataset.label+': $'+nf.format(Math.round(c.parsed.y))+' M'}}},
-  scales:{y:{ticks:moneyM,grid:{color:'#eef2f7'}},x:{grid:{display:false}}}}});
-H('cSecImp',D.cct,D.cct_nom.map(mill),PAL,'$');
-const secC=D.sectores.filter(s=>s[1]>0);
-H('cSecC',secC.map(s=>s[0]),secC.map(s=>s[1]),PAL,'contratados');
-const secI=[...D.sectores].sort((a,b)=>b[2]-a[2]).filter(s=>s[2]>0);
-H('cSecI',secI.map(s=>s[0]),secI.map(s=>s[2]),'#3f87d6','intermediados');
-const topC=[...D.emp].sort((a,b)=>b[2]-a[2]).slice(0,12);
-H('cEmpC',topC.map(e=>e[0]),topC.map(e=>e[2]),AZUL,'contratados');
-const topI=[...D.emp].sort((a,b)=>b[1]-a[1]).slice(0,12);
-H('cEmpI',topI.map(e=>e[0]),topI.map(e=>e[1]),'#3f87d6','intermediados');
-H('cAreaI',D.areaL,D.areaI,PAL,'intermediados');
-H('cAreaC',D.areaL,D.areaC,PAL,'contratados');
-// tabla empresas
-const tb=document.querySelector('#tEmp tbody');
-D.emp.forEach((e,i)=>{const tr=document.createElement('tr');
- tr.innerHTML='<td>'+(i+1)+'</td><td>'+e[0]+'</td><td class="n">'+nf.format(e[1])+'</td><td class="n">'+nf.format(e[2])+'</td>';
- tb.appendChild(tr);});
+let charts={};
+function kill(){Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}});charts={};}
+function hb(id,labels,ds,unit){charts[id]=new Chart(document.getElementById(id),{type:'bar',
+ data:{labels,datasets:ds},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{display:ds.length>1,labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>c.dataset.label? c.dataset.label+': '+fmtx(c.parsed.x,unit):fmtx(c.parsed.x,unit)}}},
+  scales:{x:{ticks:unit=='$'?moneyM:{precision:0},grid:{color:'#eef2f7'}},y:{grid:{display:false}}}}});}
+function vb(id,labels,ds,unit){charts[id]=new Chart(document.getElementById(id),{type:'bar',
+ data:{labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{position:'top',labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmtx(c.parsed.y,unit)}}},
+  scales:{y:{ticks:unit=='$'?moneyM:{precision:0},grid:{color:'#eef2f7'}},x:{grid:{display:false}}}}});}
+const fmtx=(v,u)=>u=='$'?('$'+nf.format(Math.round(v))+' M'):(nf.format(v)+' '+u);
+
+const YEARS=['2024','2025','2026','Acumulado'];
+let YR='2026';
+function setY(y){YR=y;document.querySelectorAll('.yb').forEach(b=>b.classList.toggle('on',b.dataset.y===y));render();}
+document.getElementById('years').innerHTML=YEARS.map(y=>'<button class="yb'+(y==YR?' on':'')+'" data-y="'+y+'" onclick="setY(\''+y+'\')">'+y+'</button>').join('');
+
+function kpi(cls,lbl,val,sub){return '<div class="kpi '+cls+'"><div class="lbl">'+lbl+'</div><div class="val">'+val+'</div><div class="sub2">'+sub+'</div></div>';}
+
+function render(){
+ kill();
+ const isAcc=YR==='Acumulado';
+ const hasCompras=(YR==='2026'||isAcc);
+ const hasContratDet=(YR==='2026'||isAcc);
+ // KPIs
+ let k='';
+ if(isAcc){
+   k+=kpi('','Contratados (3 años)',nf.format(DATA.acc.contr),'2024-2026');
+   k+=kpi('b','Salarios · nominal',fmtMM(DATA.acc.nom),'pesos corrientes');
+   k+=kpi('g','Salarios · constante',fmtMM(DATA.acc.const),'pesos nov-2026');
+   k+=kpi('o','Compras (real)',fmtMM(DATA.compras2026.real),'solo 2026 cargado');
+ }else{
+   const s=DATA.sal[YR];
+   k+=kpi('','Contratados '+YR,nf.format(s.contr),s.estim?'estimación':'detalle por sector');
+   k+=kpi('b','Salarios · nominal',fmtMM(s.nom),'pesos corrientes');
+   k+=kpi('g','Salarios · constante',fmtMM(s.const),'pesos nov-2026');
+   if(hasCompras)k+=kpi('o','Compras (real)',fmtMM(DATA.compras2026.real),'3 canales '+YR);
+   else k+=kpi('o','Compras','—','pendiente de carga');
+ }
+ document.getElementById('kpis').innerHTML=k;
+ // salary chart
+ if(isAcc){
+   document.getElementById('salTitle').textContent='Impacto salarial por año';
+   document.getElementById('salCap').textContent='Nominal vs. constante (pesos nov-2026), por año. En M.M. de pesos.';
+   vb('cSal',['2024','2025','2026'],[
+     {label:'Nominal',data:[DATA.sal['2024'].nom,DATA.sal['2025'].nom,DATA.sal['2026'].nom].map(v=>v/1e9),backgroundColor:AZ,borderRadius:4},
+     {label:'Constante (nov-26)',data:[DATA.sal['2024'].const,DATA.sal['2025'].const,DATA.sal['2026'].const].map(v=>v/1e9),backgroundColor:VE,borderRadius:4}],'MM');
+   charts['cSal'].options.scales.y.ticks={callback:v=>'$'+v+' MM'};charts['cSal'].update();
+ }else{
+   const s=DATA.sal[YR];
+   document.getElementById('salTitle').textContent='Impacto salarial por mes de contratación'+(s.estim?' (estimado)':'');
+   document.getElementById('salCap').textContent='Salario generado por quienes ingresaron en cada mes, acumulado hasta fin de período. Nominal vs. constante (nov-2026). En millones.';
+   vb('cSal',s.meses,[
+     {label:'Nominal',data:s.nom_mes.map(mill),backgroundColor:AZ,borderRadius:4},
+     {label:'Constante (nov-26)',data:s.const_mes.map(mill),backgroundColor:VE,borderRadius:4}],'$');
+ }
+ // compras
+ document.getElementById('comprasWrap').classList.toggle('hide',false);
+ if(hasCompras){
+   document.getElementById('comprasData').classList.remove('hide');
+   document.getElementById('comprasPend').classList.add('hide');
+   const C=DATA.compras2026;
+   vb('cCanal',C.canales.map(c=>c[0]),[
+     {label:'Nominal',data:C.canales.map(c=>c[1]/1e9),backgroundColor:NA,borderRadius:4},
+     {label:'Real (nov-26)',data:C.canales.map(c=>c[2]/1e9),backgroundColor:'#8a4b12',borderRadius:4}],'MM');
+   charts['cCanal'].options.scales.y.ticks={callback:v=>'$'+v+' MM'};charts['cCanal'].update();
+   vb('cComMes',C.cmes,[
+     {label:'Pública',data:C.pub.map(mill),backgroundColor:'#0f3e7e',borderRadius:3},
+     {label:'Privada',data:C.priv.map(mill),backgroundColor:'#d1821f',borderRadius:3},
+     {label:'Consumidor final',data:C.cf.map(mill),backgroundColor:'#59c3b0',borderRadius:3}],'$');
+   const ru=C.rubros.filter(r=>r[1]>0);
+   hb('cRubro',ru.map(r=>r[0]),[{data:ru.map(r=>r[1]/1e6),backgroundColor:PAL,borderRadius:4}],'$');
+   const em=C.empresas.slice(0,12);
+   hb('cEmpCompra',em.map(e=>e[0]),[{data:em.map(e=>e[1]/1e6),backgroundColor:NA,borderRadius:4}],'$');
+ }else{
+   document.getElementById('comprasData').classList.add('hide');
+   const pe=document.getElementById('comprasPend');pe.classList.remove('hide');
+   pe.textContent='Compras con impacto de '+YR+': pendiente de carga. Por ahora solo está sistematizado 2026 (pública, privada y consumidor final).';
+ }
+ // contrataciones
+ if(hasContratDet){
+   document.getElementById('contratData').classList.remove('hide');
+   document.getElementById('contratPend').classList.add('hide');
+   const T=DATA.contrat2026;
+   const sc=T.sectores.filter(s=>s[1]>0);
+   hb('cSecC',sc.map(s=>s[0]),[{data:sc.map(s=>s[1]),backgroundColor:PAL,borderRadius:4}],'contratados');
+   const ec=T.emp_contrat;
+   hb('cEmpC',ec.map(e=>e[0]),[{data:ec.map(e=>e[2]),backgroundColor:AZ,borderRadius:4}],'contratados');
+   hb('cAreaI',T.areaL,[{data:T.areaI,backgroundColor:PAL,borderRadius:4}],'intermediados');
+   hb('cAreaC',T.areaL,[{data:T.areaC,backgroundColor:PAL,borderRadius:4}],'contratados');
+   if(isAcc){document.getElementById('contratPend').classList.remove('hide');document.getElementById('contratPend').textContent='El detalle por sector/empresa/área corresponde a 2026. Para 2024 y 2025 solo está disponible el total de contrataciones.';}
+ }else{
+   document.getElementById('contratData').classList.add('hide');
+   const pe=document.getElementById('contratPend');pe.classList.remove('hide');
+   pe.textContent='Detalle de contrataciones '+YR+': total '+DATA.sal[YR].contr+' personas (el desglose por sector/empresa/área no está sistematizado para este año).';
+ }
+}
+render();
 </script>
