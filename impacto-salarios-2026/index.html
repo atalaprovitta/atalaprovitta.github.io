@@ -55,6 +55,19 @@ h1{font-size:25px;margin:16px 0 4px;font-weight:800;letter-spacing:-.02em;color:
 <h1>Tablero de Impacto Economico Laboral</h1>
 <p class="sub">Subsecretaría de Desarrollo del Potencial Humano · Ministerio de Desarrollo Humano y Hábitat (GCBA). Impacto en salarios por intermediación laboral y compras con impacto social (3 programas).</p>
 <div class="demo-flag" id="demoFlag"></div>
+
+<div id="demoSection" class="hide">
+<div class="sechead">Impacto agregado de la política pública</div>
+<div class="note" style="background:#FFF3CD;border-color:#FFE08A;color:#7a5b00">Vista <b>coordinada</b>: el impacto se presenta <b>agregado</b> entre áreas —el objetivo es coordinar la política pública, no comparar ni competir entre áreas—. Usá los filtros para segmentar por área cuando lo necesites. Los datos de <b>Barrio Mugica</b> y <b>Economía Plateada</b> son ilustrativos (generados artificialmente); los de la Subsecretaría de Desarrollo del Potencial Humano son reales (2026).</div>
+<p class="sub" style="margin:14px 0 2px;font-weight:600">Segmentar por área:</p>
+<div class="years" id="demoFilters"></div>
+<div class="kpis" id="demoKpis"></div>
+<div class="grid2">
+  <div class="card"><h2>Composición del impacto total (real)</h2><p class="cap">Cómo se reparte el impacto agregado entre los dos instrumentos de política: salarios y compras con impacto social. Pesos nov-2026.</p><div class="chartbox"><canvas id="cDMix"></canvas></div></div>
+  <div class="card"><h2>Impacto por instrumento · aporte de cada área</h2><p class="cap">Totales agregados (salarios, compras e impacto total) como suma de los aportes de las áreas seleccionadas. En M.M.</p><div class="chartbox"><canvas id="cDStack"></canvas></div></div>
+</div>
+</div>
+
 <div class="years" id="years"></div>
 <div class="kpis" id="kpis"></div>
 
@@ -95,19 +108,6 @@ h1{font-size:25px;margin:16px 0 4px;font-weight:800;letter-spacing:-.02em;color:
 <div class="grid2">
   <div class="card"><h2>Rubros que más venden (privada)</h2><p class="cap">Monto adjudicado por rubro — programa Compras con Impacto. En millones.</p><div class="chartbox"><canvas id="cRubro"></canvas></div></div>
   <div class="card"><h2>Empresas que más compran (privada)</h2><p class="cap">Top compradores privados por monto adjudicado. En millones.</p><div class="chartbox tall"><canvas id="cEmp"></canvas></div></div>
-</div>
-
-<div id="demoSection" class="hide">
-<div class="sechead">Comparación entre áreas de gobierno</div>
-<div class="note" style="background:#FFF3CD;border-color:#FFE08A;color:#7a5b00">Datos de <b>Barrio Mugica</b> y <b>Economía Plateada</b> generados artificialmente, solo para ilustrar cómo se vería un tablero comparativo. La Subsecretaría de Desarrollo del Potencial Humano tiene datos reales (2026).</div>
-<div class="grid2">
-  <div class="card"><h2>Personas contratadas por área</h2><p class="cap">2026.</p><div class="chartbox"><canvas id="cDArea1"></canvas></div></div>
-  <div class="card"><h2>Impacto salarial real por área</h2><p class="cap">Pesos nov-2026, en M.M.</p><div class="chartbox"><canvas id="cDArea2"></canvas></div></div>
-</div>
-<div class="grid2">
-  <div class="card"><h2>Compras con impacto (real) por área</h2><p class="cap">Pesos nov-2026, en M.M.</p><div class="chartbox"><canvas id="cDArea3"></canvas></div></div>
-  <div class="card"><h2>Impacto total (salarios + compras) por área</h2><p class="cap">Real, nov-2026, en M.M.</p><div class="chartbox"><canvas id="cDArea4"></canvas></div></div>
-</div>
 </div>
 
 <div class="foot" id="foot"></div>
@@ -258,23 +258,56 @@ document.getElementById('foot').innerHTML='<p><b>Impacto en salarios.</b> Contra
  '<p><b>Fijas vs. eventuales</b> clasificado con el campo "Tipo de trabajo" del archivo de Oportunidades Laborales (convocatoria = eventual), cruzado por empresa y puesto.</p>'+
  '<p style="color:#9a9a93">Generado con build_dashboard.py · Gobierno de la Ciudad de Buenos Aires</p>';
 function mmTicks(id){charts[id].options.scales.y.ticks={callback:v=>'$'+v+' MM'};charts[id].update();}
+// ===== Vista demo: impacto agregado + filtros por área (coordinación, no competencia) =====
+let dcharts={};
+function dkill(){Object.values(dcharts).forEach(c=>{try{c.destroy()}catch(e){}});dcharts={};}
+const DEMO_AREAS=[
+  {id:'ssdph',   n:'SSDPH (real)',       c:AZ},
+  {id:'mugica',  n:'Barrio Mugica',      c:RED},
+  {id:'plateada',n:'Economía Plateada',  c:TEAL},
+];
+let demoSel={ssdph:true,mugica:true,plateada:true};
+function demoData(){
+  const salR=DATA.sal['2026'].const, C=DATA.compras;
+  const compR=(C.publica['2026']?C.publica['2026'].real:0)+(C.privada['2026']?C.privada['2026'].real:0)+(C.cf['2026']?C.cf['2026'].real:0);
+  // SSDPH = datos reales 2026; las otras dos son sintéticas (ilustrativas).
+  return {ssdph:{contr:233,sal:salR,comp:compR},mugica:{contr:86,sal:520000000,comp:340000000},plateada:{contr:121,sal:710000000,comp:180000000}};
+}
+function demoChips(){
+  document.getElementById('demoFilters').innerHTML=DEMO_AREAS.map(a=>
+   '<button class="yb'+(demoSel[a.id]?' on':'')+'" data-area="'+a.id+'" onclick="toggleDemo(\''+a.id+'\')">'+
+   '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+a.c+';margin-right:7px;vertical-align:middle"></span>'+a.n+'</button>').join('');
+}
+function toggleDemo(id){
+  demoSel[id]=!demoSel[id];
+  if(!Object.values(demoSel).some(v=>v)) demoSel[id]=true; // al menos un área
+  renderDemo();
+}
 function renderDemo(){
  if(!DEMO)return;
  document.getElementById('demoSection').classList.remove('hide');
- const salR=DATA.sal['2026'].const;
- const C=DATA.compras;
- const compR=(C.publica['2026']?C.publica['2026'].real:0)+(C.privada['2026']?C.privada['2026'].real:0)+(C.cf['2026']?C.cf['2026'].real:0);
- // SSDPH = datos reales 2026; las otras dos son sinteticas (ilustrativas).
- const areas=[
-   {n:'SSDPH (real)', contr:233, sal:salR, comp:compR, c:AZ},
-   {n:'Barrio Mugica', contr:86, sal:520000000, comp:340000000, c:RED},
-   {n:'Economía Plateada', contr:121, sal:710000000, comp:180000000, c:TEAL},
- ];
- const names=areas.map(a=>a.n), cols=areas.map(a=>a.c);
- vb('cDArea1',names,[{label:'Contratados',data:areas.map(a=>a.contr),backgroundColor:cols,borderRadius:6}],'contratados');
- vb('cDArea2',names,[{label:'Salarios (real)',data:areas.map(a=>a.sal/1e9),backgroundColor:cols,borderRadius:6}],'MM');mmTicks('cDArea2');
- vb('cDArea3',names,[{label:'Compras (real)',data:areas.map(a=>a.comp/1e9),backgroundColor:cols,borderRadius:6}],'MM');mmTicks('cDArea3');
- vb('cDArea4',names,[{label:'Impacto total (real)',data:areas.map(a=>(a.sal+a.comp)/1e9),backgroundColor:cols,borderRadius:6}],'MM');mmTicks('cDArea4');
+ demoChips();
+ dkill();
+ const D=demoData();
+ const sel=DEMO_AREAS.filter(a=>demoSel[a.id]);
+ const S=f=>sel.reduce((t,a)=>t+f(D[a.id]),0);
+ const totContr=S(d=>d.contr), totSal=S(d=>d.sal), totComp=S(d=>d.comp), totAll=totSal+totComp;
+ // KPIs agregados (sobre áreas seleccionadas)
+ document.getElementById('demoKpis').innerHTML=[
+   kpi('acc','Personas alcanzadas',nf.format(totContr),sel.length+(sel.length==1?' área':' áreas seleccionadas')),
+   kpi('g','Impacto salarial',fmtMM(totSal),'real nov-2026'),
+   kpi('o','Compras con impacto',fmtMM(totComp),'real nov-2026'),
+   kpi('b','Impacto total',fmtMM(totAll),'salarios + compras'),
+ ].join('');
+ // Composición del impacto total: salarios vs compras (agregado)
+ dcharts['cDMix']=new Chart(document.getElementById('cDMix'),{type:'doughnut',
+   data:{labels:['Salarios','Compras con impacto'],datasets:[{data:[totSal/1e9,totComp/1e9],backgroundColor:[TEAL,RED],borderWidth:2,borderColor:'#fff'}]},
+   options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{weight:'600'}}},tooltip:{callbacks:{label:c=>c.label+': '+fmtMM(c.parsed*1e9)+' ('+Math.round(c.parsed/((totAll/1e9)||1)*100)+'%)'}}}}});
+ // Impacto por instrumento, apilado por área (totales = suma de aportes)
+ const labels=['Salarios','Compras','Impacto total'];
+ const ds=sel.map(a=>({label:a.n,data:[D[a.id].sal/1e9,D[a.id].comp/1e9,(D[a.id].sal+D[a.id].comp)/1e9],backgroundColor:a.c,borderRadius:4}));
+ dcharts['cDStack']=new Chart(document.getElementById('cDStack'),{type:'bar',data:{labels,datasets:ds},
+   options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:12,font:{weight:'600'}}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmtMM(c.parsed.y*1e9)}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{callback:v=>'$'+v+' MM'},grid:{color:'#F0EFEA'}}}}});
 }
 render();
 renderDemo();
