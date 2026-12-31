@@ -135,7 +135,7 @@ function vb(id,labels,ds,unit){charts[id]=new Chart(document.getElementById(id),
 
 const YEARS=['2024','2025','2026','Acumulado'];
 let YR='2026';
-function setY(y){YR=y;document.querySelectorAll('.yb').forEach(b=>b.classList.toggle('on',b.dataset.y===y));render();}
+function setY(y){YR=y;document.querySelectorAll('#years .yb').forEach(b=>b.classList.toggle('on',b.dataset.y===y));render();}
 function kpi(cls,lbl,val,sub){return '<div class="kpi '+cls+'"><div class="lbl">'+lbl+'</div><div class="val">'+val+'</div><div class="sub2">'+sub+'</div></div>';}
 document.getElementById('years').innerHTML=YEARS.map(y=>'<button class="yb'+(y==YR?' on':'')+'" data-y="'+y+'" onclick="setY(\''+y+'\')">'+y+'</button>').join('');
 if(DEMO){const f=document.getElementById('demoFlag');f.style.display='block';f.textContent='VERSIÓN DEMO · Los datos de impacto de la Subsecretaría son reales; las demás áreas tienen datos generados artificialmente, solo para ilustrar cómo se vería un tablero comparativo entre áreas.';}
